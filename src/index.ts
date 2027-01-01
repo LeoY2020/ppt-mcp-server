@@ -17,11 +17,13 @@ import { z } from "zod";
 import {
   parsePPTX,
   getPresentationSummary,
+  getSlideTextPreview,
   Slide
 } from "./services/pptParser.js";
 
 // Constants
 const CHARACTER_LIMIT = 50000;
+const SERVER_VERSION = "1.1.0";
 
 // Response format enum
 enum ResponseFormat {
@@ -73,6 +75,34 @@ const GetInfoSchema = {
     .describe("Output format: 'markdown' for human-readable or 'json' for machine-readable")
 };
 
+// Escape a table cell for markdown output
+function escapeTableCell(text: string): string {
+  return text.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+}
+
+// Format a table shape as a markdown table
+function formatTableMarkdown(rows: string[][]): string[] {
+  const lines: string[] = [];
+  const columnCount = rows.reduce((max, row) => Math.max(max, row.length), 0);
+  if (columnCount === 0) return lines;
+
+  const formatRow = (row: string[]) => {
+    const cells: string[] = [];
+    for (let i = 0; i < columnCount; i++) {
+      cells.push(escapeTableCell(row[i] ?? ''));
+    }
+    return `| ${cells.join(' | ')} |`;
+  };
+
+  lines.push(formatRow(rows[0]));
+  lines.push(`| ${Array.from({ length: columnCount }, () => '---').join(' | ')} |`);
+  for (const row of rows.slice(1)) {
+    lines.push(formatRow(row));
+  }
+
+  return lines;
+}
+
 // Format slide content as markdown
 function formatSlideMarkdown(
   slide: Slide,
@@ -85,8 +115,14 @@ function formatSlideMarkdown(
   lines.push('');
   
   if (slide.notes) {
-    lines.push(`> **Notes:** ${slide.notes}`);
-    lines.push('');
+    const noteLines = slide.notes.split(/\r?\n/).filter(line => line.trim().length > 0);
+    if (noteLines.length > 0) {
+      lines.push(`> **Notes:** ${noteLines[0]}`);
+      for (const line of noteLines.slice(1)) {
+        lines.push(`> ${line}`);
+      }
+      lines.push('');
+    }
   }
   
   for (const shape of slide.shapes) {
@@ -112,8 +148,9 @@ function formatSlideMarkdown(
           let formattedText = '';
           for (const run of para.runs) {
             let runText = run.text;
-            if (run.bold) runText = `**${runText}**`;
-            if (run.italic) runText = `*${runText}*`;
+            if (run.bold && run.italic) runText = `***${runText}***`;
+            else if (run.bold) runText = `**${runText}**`;
+            else if (run.italic) runText = `*${runText}*`;
             formattedText += runText;
           }
           text = formattedText || para.text;
@@ -127,9 +164,27 @@ function formatSlideMarkdown(
         }
       }
       lines.push('');
+    } else if (shape.type === 'table' && shape.table && shape.table.length > 0) {
+      if (shape.name) {
+        lines.push(`### ${shape.name}`);
+      }
+      if (includePositions) {
+        lines.push(`*[Position: (${shape.position.x}, ${shape.position.y}), Size: ${shape.position.width}x${shape.position.height}]*`);
+        lines.push('');
+      }
+      lines.push(...formatTableMarkdown(shape.table));
+      lines.push('');
     } else if (shape.type === 'image') {
-      const posInfo = includePositions ? ` at (${shape.position.x}, ${shape.position.y})` : '';
+      const posInfo = includePositions
+        ? `: ${shape.name ? `${shape.name} ` : ''}at (${shape.position.x}, ${shape.position.y}), size ${shape.position.width}x${shape.position.height}`
+        : shape.name ? `: ${shape.name}` : '';
       lines.push(`*[Image${posInfo}]*`);
+      lines.push('');
+    } else if (shape.type === 'chart') {
+      const posInfo = includePositions
+        ? ` at (${shape.position.x}, ${shape.position.y}), size ${shape.position.width}x${shape.position.height}`
+        : '';
+      lines.push(`*[Chart${shape.name ? `: ${shape.name}` : ''}${posInfo}]*`);
       lines.push('');
     }
   }
@@ -188,6 +243,10 @@ function formatSlideJson(
         result.imageRef = shape.imageRef;
       }
       
+      if (shape.type === 'table') {
+        result.table = shape.table;
+      }
+      
       return result;
     })
   };
@@ -220,7 +279,7 @@ function handleError(error: unknown): string {
 // Create MCP server
 const server = new McpServer({
   name: "ppt-mcp-server",
-  version: "1.0.0"
+  version: SERVER_VERSION
 });
 
 // Tool: Read entire presentation
@@ -393,12 +452,8 @@ Examples:
               slides: content.slides.map(s => ({
                 index: s.index,
                 shapeCount: s.shapes.length,
-                textPreview: s.shapes
-                  .filter(shape => shape.type === 'text' && shape.paragraphs)
-                  .flatMap(shape => shape.paragraphs!)
-                  .map(p => p.text)
-                  .join(' ')
-                  .substring(0, 100)
+                layout: s.layout,
+                textPreview: getSlideTextPreview(s, 100)
               }))
             }, null, 2)
           }]

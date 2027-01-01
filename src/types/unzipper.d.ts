@@ -9,6 +9,10 @@ declare module 'unzipper' {
     pipe<T extends NodeJS.WritableStream>(destination: T): T;
   }
 
+  interface Directory {
+    files: Entry[];
+  }
+
   interface ParseStream extends Transform {
     on(event: 'entry', listener: (entry: Entry) => void): this;
     on(event: 'close', listener: () => void): this;
@@ -16,4 +20,7 @@ declare module 'unzipper' {
   }
 
   export function Parse(): ParseStream;
+  export const Open: {
+    file(path: string, options?: Record<string, unknown>): Promise<Directory>;
+  };
 }

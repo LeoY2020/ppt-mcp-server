@@ -1,15 +1,42 @@
 {
   "name": "ppt-mcp-server",
-  "version": "1.0.0",
-  "description": "MCP server for reading PowerPoint (PPTX) files including text, styles, and structure",
+  "version": "1.1.0",
+  "description": "MCP server for reading PowerPoint (PPTX) files, including text, styles, tables, speaker notes and document structure",
   "type": "module",
   "main": "dist/index.js",
+  "bin": {
+    "ppt-mcp-server": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "clean": "Remove-Item -Recurse -Force dist"
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run clean && npm run build"
   },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "pptx",
+    "powerpoint",
+    "office",
+    "parser",
+    "ai"
+  ],
+  "author": "LeoY2020",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LeoY2020/ppt-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LeoY2020/ppt-mcp-server/issues"
+  },
+  "homepage": "https://github.com/LeoY2020/ppt-mcp-server#readme",
   "engines": {
     "node": ">=18"
   },
