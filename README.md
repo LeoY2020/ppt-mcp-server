@@ -2,9 +2,10 @@
 
 基于 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) 的 PowerPoint（`.pptx`）解析服务器，让 AI 助手能够直接读取演示文稿中的文本、样式、表格、演讲者备注和文档结构。
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)
-![MCP](https://img.shields.io/badge/MCP-stdio-purple.svg)
+[![npm version](https://img.shields.io/npm/v/ppt-mcp-server.svg)](https://www.npmjs.com/package/ppt-mcp-server)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)](https://nodejs.org)
+[![MCP](https://img.shields.io/badge/MCP-stdio-purple.svg)](https://modelcontextprotocol.io)
 
 ## 功能特性
 
@@ -58,6 +59,21 @@
 
 ## 安装
 
+### 通过 npm 使用（推荐）
+
+无需手动安装，直接在 MCP 客户端中通过 `npx` 运行：
+
+```bash
+npx -y ppt-mcp-server@latest
+```
+
+也可以全局安装：
+
+```bash
+npm install -g ppt-mcp-server
+ppt-mcp-server
+```
+
 ### 从源码构建
 
 ```bash
@@ -71,7 +87,7 @@ npm run build
 
 ### 通过 GitHub 直接运行
 
-无需手动克隆，`npx` 会自动拉取仓库并执行构建：
+无需发布到 npm，`npx` 会自动拉取仓库并执行构建：
 
 ```bash
 npx -y github:LeoY2020/ppt-mcp-server
@@ -82,6 +98,19 @@ npx -y github:LeoY2020/ppt-mcp-server
 ## 配置 MCP 客户端
 
 在 Claude Desktop、Cursor 或其他支持 MCP 的客户端配置文件中添加：
+
+```json
+{
+  "mcpServers": {
+    "ppt-mcp-server": {
+      "command": "npx",
+      "args": ["-y", "ppt-mcp-server@latest"]
+    }
+  }
+}
+```
+
+使用本地源码构建产物：
 
 ```json
 {

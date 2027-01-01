@@ -1,6 +1,6 @@
 {
   "name": "ppt-mcp-server",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "MCP server for reading PowerPoint (PPTX) files, including text, styles, tables, speaker notes and document structure",
   "type": "module",
   "main": "dist/index.js",
@@ -31,7 +31,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LeoY2020/ppt-mcp-server.git"
+    "url": "git+https://github.com/LeoY2020/ppt-mcp-server.git"
   },
   "bugs": {
     "url": "https://github.com/LeoY2020/ppt-mcp-server/issues"
