@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)](https://nodejs.org)
 [![MCP](https://img.shields.io/badge/MCP-stdio-purple.svg)](https://modelcontextprotocol.io)
+[![lastseen](https://img.shields.io/endpoint?url=https://lastseen.dev/badge/leoy2020/ppt-mcp-server)](https://lastseen.dev/entity/mcp/leoy2020/ppt-mcp-server)
 
 ## 功能特性
 
@@ -267,7 +268,3 @@ npm run clean   # 清理 dist/
 ## 许可证
 
 [MIT](./LICENSE)
-
----
-
-[![lastseen](https://img.shields.io/endpoint?url=https://lastseen.dev/badge/leoy2020/ppt-mcp-server)](https://lastseen.dev/entity/mcp/leoy2020/ppt-mcp-server)
