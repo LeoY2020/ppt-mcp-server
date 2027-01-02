@@ -267,3 +267,7 @@ npm run clean   # 清理 dist/
 ## 许可证
 
 [MIT](./LICENSE)
+
+---
+
+[![lastseen](https://img.shields.io/endpoint?url=https://lastseen.dev/badge/leoy2020/ppt-mcp-server)](https://lastseen.dev/entity/mcp/leoy2020/ppt-mcp-server)
